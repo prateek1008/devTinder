@@ -5,7 +5,6 @@ const { validateSignUpData } = require("./utils/validation");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
 const cookieParser = require("cookie-parser");
-const jwt = require("jsonwebtoken");
 const userAuth = require("./middlewares/auth.js");
 
 const app = express();
@@ -51,16 +50,14 @@ app.post("/login", async (req, res) => {
       throw new Error("Invalid credentials");
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await user.validatePassword(password);
 
     if (!isPasswordValid) {
       throw new Error("Invalid credentials");
     }
 
     // Create a JWT token
-    const token = await jwt.sign({ _id: user._id }, "DEV@Tinder$1008", {
-      expiresIn: 60 * 60,
-    });
+    const token = await user.getJWT();
 
     // Add the token to cookie and send the response back to the user
     res.cookie("token", token, { expires: new Date(Date.now() + 8 * 3600000) });

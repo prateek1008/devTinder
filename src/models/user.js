@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
   {
@@ -66,6 +68,21 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+// DOnt use arrow function here as we are using this
+userSchema.methods.getJWT = async function() {
+  const user = this;
+  const token = await jwt.sign({_id: user._id}, "DEV@Tinder$1008", {expiresIn: 60 * 60});
+
+  return token;
+}
+
+userSchema.methods.validatePassword = async function(password) {
+  const user = this;
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+
+  return isPasswordValid;
+}
 
 const User = mongoose.model("User", userSchema);
 
