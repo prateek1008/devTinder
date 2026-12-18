@@ -2,7 +2,8 @@ const express = require("express");
 const connectDB = require("./config/database");
 const User = require("./models/user");
 const { validateSignUpData } = require("./utils/validation");
-const bcrypt  = require("bcrypt")
+const bcrypt = require("bcrypt");
+const validator = require("validator");
 
 const app = express();
 
@@ -14,17 +15,45 @@ app.post("/signup", async (req, res) => {
 
     validateSignUpData(req);
 
-    const {firstName, lastName, emailId, password} = req.body;
+    const { firstName, lastName, emailId, password } = req.body;
 
     // Encrypt the password
-    const passwordHash = await bcrypt.hash(password, 10)
+    const passwordHash = await bcrypt.hash(password, 10);
 
     //Creating a new instance of the User model
     const userObj = new User({
-      firstName, lastName, emailId, password: passwordHash
+      firstName,
+      lastName,
+      emailId,
+      password: passwordHash,
     });
     await userObj.save();
     res.send("Data added successfully");
+  } catch (err) {
+    res.status(400).send("Error: " + err.message);
+  }
+});
+
+app.post("/login", async (req, res) => {
+  try {
+    const { emailId, password } = req.body;
+
+    if (!validator.isEmail(emailId)) {
+      throw new Error("Email id not valid");
+    }
+
+    const user = await User.findOne({ emailId: emailId });
+    if (!user) {
+      throw new Error("Invalid credentials");
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      throw new Error("Invalid credentials");
+    }
+
+    res.send("Login successful");
   } catch (err) {
     res.status(400).send("Error: " + err.message);
   }
