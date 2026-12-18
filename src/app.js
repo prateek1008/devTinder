@@ -53,10 +53,29 @@ app.delete("/user", async (req, res) => {
 });
 
 // update data of the user
-app.patch("/user", async (req, res) => {
+app.patch("/user/:userId", async (req, res) => {
   try {
-    const userId = req.body.userId;
+    const userId = req.params.userId;
     const data = req.body;
+
+    const ALLOWED_FIELDS = [
+      "firstName",
+      "lastName",
+      "password",
+      "age",
+      "gender",
+      "photoUrl",
+      "about",
+      "skills"
+    ];
+
+    const isUpdateAllowed = Object.keys(data).every(k => ALLOWED_FIELDS.includes(k));
+    if(!isUpdateAllowed) {
+      throw new Error("Update not allowed")
+    }
+    if(data.skills.length > 10) {
+      throw new Error("Skills cannot be more than 10");
+    }
     await User.findByIdAndUpdate(userId, data, {
       runValidators: true,
     });
