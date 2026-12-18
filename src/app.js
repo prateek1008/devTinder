@@ -27,7 +27,7 @@ app.get("/user", async (req, res) => {
     }
     res.send(users);
   } catch (err) {
-    res.status(400).send("Error getting the record:", +err.message);
+    res.status(400).send("Error getting the record:" + err.message);
   }
 });
 
@@ -37,7 +37,7 @@ app.get("/feed", async (req, res) => {
     const users = await User.find({});
     res.send(users);
   } catch (err) {
-    res.status(400).send("Error getting all the records:", +err.message);
+    res.status(400).send("Error getting all the records:" + err.message);
   }
 });
 
@@ -48,7 +48,7 @@ app.delete("/user", async (req, res) => {
     await User.findByIdAndDelete(userId);
     res.send("User deleted successfully");
   } catch (err) {
-    res.status(400).send("Error deleting user:", +err.message);
+    res.status(400).send("Error deleting user:" + err.message);
   }
 });
 
@@ -57,10 +57,12 @@ app.patch("/user", async (req, res) => {
   try {
     const userId = req.body.userId;
     const data = req.body;
-    await User.findByIdAndUpdate(userId, data);
+    await User.findByIdAndUpdate(userId, data, {
+      runValidators: true,
+    });
     res.send("User updated successfully");
   } catch (err) {
-    res.status(400).send("Error updating user:", +err.message);
+    res.status(400).send("Error updating user:" + err.message);
   }
 });
 
