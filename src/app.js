@@ -1,22 +1,66 @@
 const express = require("express");
-const { connectDB } = require("./config/database");
+const connectDB = require("./config/database");
 const User = require("./models/user");
 
 const app = express();
 
+app.use(express.json());
+
 app.post("/signup", async (req, res) => {
-  const userObj = new User({
-    firstName: "Prateek",
-    lastName: "Srivastava",
-    emailId: "abc@def.com",
-    password: "abcdefgh",
-  });
+  const userObj = new User(req.body);
 
   try {
     await userObj.save();
     res.send("Data added successfully");
   } catch (err) {
     res.status(400).send("Error saving the user: " + err.message);
+  }
+});
+
+// Get User by email
+app.get("/user", async (req, res) => {
+  const userEmail = req.body.emailId;
+  try {
+    const users = await User.find({ emailId: userEmail });
+    if (!users.length) {
+      res.status(404).send("User not found");
+    }
+    res.send(users);
+  } catch (err) {
+    res.status(400).send("Error getting the record:", +err.message);
+  }
+});
+
+// FEED API - GET all the users from db
+app.get("/feed", async (req, res) => {
+  try {
+    const users = await User.find({});
+    res.send(users);
+  } catch (err) {
+    res.status(400).send("Error getting all the records:", +err.message);
+  }
+});
+
+// Delete API by Id
+app.delete("/user", async (req, res) => {
+  try {
+    const userId = req.body.userId;
+    await User.findByIdAndDelete(userId);
+    res.send("User deleted successfully");
+  } catch (err) {
+    res.status(400).send("Error deleting user:", +err.message);
+  }
+});
+
+// update data of the user
+app.patch("/user", async (req, res) => {
+  try {
+    const userId = req.body.userId;
+    const data = req.body;
+    await User.findByIdAndUpdate(userId, data);
+    res.send("User updated successfully");
+  } catch (err) {
+    res.status(400).send("Error updating user:", +err.message);
   }
 });
 
