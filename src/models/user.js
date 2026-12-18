@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const validator = require("validator")
 
 const userSchema = new mongoose.Schema(
   {
@@ -17,10 +18,20 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      validate(value) {
+        if(!validator.isEmail(value)) {
+          throw new Error("Invalid email address: "+ value)
+        }
+      }
     },
     password: {
       type: String,
       required: true,
+      validate(value) {
+        if(!validator.isStrongPassword(value)) {
+          throw new Error("Your password is not strong: " + value)
+        }
+      }
     },
     age: {
       type: Number,
@@ -38,6 +49,11 @@ const userSchema = new mongoose.Schema(
     photoUrl: {
       type: String,
       default: "https://pngtree.com/freepng/user-vector-avatar_4830521.html",
+      validate(value) {
+        if(!validator.isURL(value)) {
+          throw new Error("Invalid photo url: "+ value)
+        }
+      }
     },
     about: {
       type: String,
