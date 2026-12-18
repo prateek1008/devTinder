@@ -6,6 +6,7 @@ const bcrypt = require("bcrypt");
 const validator = require("validator");
 const cookieParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
+const userAuth = require("./middlewares/auth.js");
 
 const app = express();
 
@@ -57,10 +58,12 @@ app.post("/login", async (req, res) => {
     }
 
     // Create a JWT token
-    const token = await jwt.sign({ _id: user._id }, "DEV@Tinder$1008");
+    const token = await jwt.sign({ _id: user._id }, "DEV@Tinder$1008", {
+      expiresIn: 60 * 60,
+    });
 
     // Add the token to cookie and send the response back to the user
-    res.cookie("token", token);
+    res.cookie("token", token, { expires: new Date(Date.now() + 8 * 3600000) });
 
     res.send("Login successful");
   } catch (err) {
@@ -68,25 +71,11 @@ app.post("/login", async (req, res) => {
   }
 });
 
+app.use(userAuth);
+
 app.get("/profile", async (req, res) => {
   try {
-    const cookies = req.cookies;
-
-    const { token } = cookies;
-    if(!token) {
-      throw new Error("Invalid Token")
-    }
-
-    const decodedMessage = await jwt.verify(token, "DEV@Tinder$1008");
-    const { _id } = decodedMessage;
-
-    const user = await User.findById(_id);
-
-    if(!user) {
-      throw new Error("Login again")
-    }
-
-    res.send(user);
+    res.send(req.user);
   } catch (err) {
     res.status(400).send("Error: " + err.message);
   }
@@ -159,6 +148,14 @@ app.patch("/user/:userId", async (req, res) => {
     res.send("User updated successfully");
   } catch (err) {
     res.status(400).send("Error updating user:" + err.message);
+  }
+});
+
+app.post("/sendConnectionRequest", async (req, res) => {
+  try {
+    res.send("Connection Request Sent");
+  } catch (err) {
+    res.status(400).send("Error: " + err.message);
   }
 });
 
