@@ -25,7 +25,7 @@ connectDB()
   .then(() => {
     console.log("Database connection estabished");
     app.listen(3000, () => {
-      console.log("Server is sccessfully listening on port 3000.");
+      console.log("Server is successfully listening on port 3000.");
     });
   })
   .catch((err) => {

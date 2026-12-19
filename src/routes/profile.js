@@ -1,10 +1,15 @@
 const express = require("express");
+const bcrypt = require("bcrypt");
 
 const User = require("../models/user");
+const {
+  validateEditProfileData,
+  validateEditPasswordData,
+} = require("../utils/validation");
 
 const profileRouter = express.Router();
 
-profileRouter.get("/profile", async (req, res) => {
+profileRouter.get("/profile/view", async (req, res) => {
   try {
     res.send(req.user);
   } catch (err) {
@@ -27,37 +32,42 @@ profileRouter.get("/user", async (req, res) => {
 });
 
 // update data of the user
-profileRouter.patch("/user/:userId", async (req, res) => {
+profileRouter.patch("/profile/edit", async (req, res) => {
   try {
-    const userId = req.params.userId;
-    const data = req.body;
-
-    const ALLOWED_FIELDS = [
-      "firstName",
-      "lastName",
-      "password",
-      "age",
-      "gender",
-      "photoUrl",
-      "about",
-      "skills",
-    ];
-
-    const isUpdateAllowed = Object.keys(data).every((k) =>
-      ALLOWED_FIELDS.includes(k),
-    );
-    if (!isUpdateAllowed) {
+    if (!validateEditProfileData(req)) {
       throw new Error("Update not allowed");
     }
-    if (data.skills.length > 10) {
-      throw new Error("Skills cannot be more than 10");
-    }
-    await User.findByIdAndUpdate(userId, data, {
+
+    const userId = req.user._id;
+    const data = req.body;
+
+    const user = await User.findByIdAndUpdate(userId, data, {
       runValidators: true,
+      returnDocument: "after",
     });
-    res.send("User updated successfully");
+    res.json({
+      message: `${user.firstName}! Your Profile updated successfully.`,
+      user,
+    });
   } catch (err) {
     res.status(400).send("Error updating user:" + err.message);
+  }
+});
+
+profileRouter.patch("/profile/password", async (req, res) => {
+  try {
+    if (!validateEditPasswordData(req)) {
+      throw new Error("Password update not allowed");
+    }
+
+    const passwordHash = await bcrypt.hash(req.body.password, 10);
+
+    await User.findByIdAndUpdate(req.user._id, {password: passwordHash}, {
+      runValidators: true,
+    });
+    res.send("Your password updated successfully.");
+  } catch (err) {
+    res.status(400).send("Error updating password:" + err.message);
   }
 });
 
@@ -71,7 +81,5 @@ profileRouter.delete("/user", async (req, res) => {
     res.status(400).send("Error deleting user:" + err.message);
   }
 });
-
-
 
 module.exports = profileRouter;

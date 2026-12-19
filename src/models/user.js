@@ -64,25 +64,32 @@ const userSchema = new mongoose.Schema(
     },
     skills: {
       type: [String],
+      validate(value) {
+        if (value.length > 10) {
+          throw new Error("Skills cannot be more than 10");
+        }
+      },
     },
   },
   { timestamps: true },
 );
 
 // DOnt use arrow function here as we are using this
-userSchema.methods.getJWT = async function() {
+userSchema.methods.getJWT = async function () {
   const user = this;
-  const token = await jwt.sign({_id: user._id}, "DEV@Tinder$1008", {expiresIn: 60 * 60});
+  const token = await jwt.sign({ _id: user._id }, "DEV@Tinder$1008", {
+    expiresIn: 60 * 60,
+  });
 
   return token;
-}
+};
 
-userSchema.methods.validatePassword = async function(password) {
+userSchema.methods.validatePassword = async function (password) {
   const user = this;
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   return isPasswordValid;
-}
+};
 
 const User = mongoose.model("User", userSchema);
 

@@ -4,6 +4,7 @@ const validator = require("validator");
 
 const { validateSignUpData } = require("../utils/validation");
 const User = require("../models/user");
+const userAuth = require("../middlewares/auth.js");
 
 const authRouter = express.Router();
 
@@ -61,5 +62,10 @@ authRouter.post("/login", async (req, res) => {
     res.status(400).send("Error: " + err.message);
   }
 });
+
+authRouter.post("/logout", userAuth, async (req,res) => {
+    res.clearCookie("token");
+    res.send("Logged out")
+})
 
 module.exports = authRouter;
