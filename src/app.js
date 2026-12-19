@@ -1,7 +1,6 @@
 const express = require("express");
 const connectDB = require("./config/database");
 const cookieParser = require("cookie-parser");
-const userAuth = require("./middlewares/auth.js");
 
 const app = express();
 
@@ -14,8 +13,6 @@ const requestRouter = require("./routes/request");
 const userRouter = require("./routes/user.js");
 
 app.use("/", authRouter);
-
-app.use(userAuth);
 
 app.use("/", profileRouter);
 app.use("/", requestRouter);

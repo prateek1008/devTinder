@@ -6,10 +6,11 @@ const {
   validateEditProfileData,
   validateEditPasswordData,
 } = require("../utils/validation");
+const userAuth = require("../middlewares/auth.js");
 
 const profileRouter = express.Router();
 
-profileRouter.get("/profile/view", async (req, res) => {
+profileRouter.get("/profile/view", userAuth, async (req, res) => {
   try {
     res.send(req.user);
   } catch (err) {
@@ -18,7 +19,7 @@ profileRouter.get("/profile/view", async (req, res) => {
 });
 
 // Get User by email
-profileRouter.get("/user", async (req, res) => {
+profileRouter.get("/user", userAuth, async (req, res) => {
   const userEmail = req.body.emailId;
   try {
     const users = await User.find({ emailId: userEmail });
@@ -32,7 +33,7 @@ profileRouter.get("/user", async (req, res) => {
 });
 
 // update data of the user
-profileRouter.patch("/profile/edit", async (req, res) => {
+profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
   try {
     if (!validateEditProfileData(req)) {
       throw new Error("Update not allowed");
@@ -60,11 +61,20 @@ profileRouter.patch("/profile/password", async (req, res) => {
       throw new Error("Password update not allowed");
     }
 
+    const user = await User.findOne({ emailId: req.body.emailId });
+    if (!user) {
+      res.status(404).send("User not found");
+    }
+
     const passwordHash = await bcrypt.hash(req.body.password, 10);
 
-    await User.findByIdAndUpdate(req.user._id, {password: passwordHash}, {
-      runValidators: true,
-    });
+    const updatedUser = await User.findByIdAndUpdate(
+      user._id,
+      { password: passwordHash },
+      {
+        runValidators: true,
+      },
+    );
     res.send("Your password updated successfully.");
   } catch (err) {
     res.status(400).send("Error updating password:" + err.message);
@@ -72,7 +82,7 @@ profileRouter.patch("/profile/password", async (req, res) => {
 });
 
 // Delete API by Id
-profileRouter.delete("/user", async (req, res) => {
+profileRouter.delete("/user", userAuth, async (req, res) => {
   try {
     const userId = req.body.userId;
     await User.findByIdAndDelete(userId);
