@@ -11,10 +11,30 @@ const USER_SAFE_DATA = "firstName lastName photoUrl url gender about skills";
 // FEED API - GET all the users from db
 userRouter.get("/feed", userAuth, async (req, res) => {
   try {
-    const users = await User.find({});
-    res.send(users);
+    const loggedInUser = req.user;
+    const requests = await ConnectionRequest.find({
+      $or: [{ fromUserId: loggedInUser._id }, { toUserId: loggedInUser._id }],
+    }).select("fromUserId toUserId");
+
+    const hideUsersFromFeed = new Set();
+    requests.forEach((req) => {
+      hideUsersFromFeed.add(req.fromUserId.toString());
+      hideUsersFromFeed.add(req.toUserId.toString());
+    });
+    hideUsersFromFeed.add(loggedInUser._id.toString());
+
+    const users = await User.find({
+      _id: {
+        $nin: Array.from(hideUsersFromFeed),
+      },
+    }).select(USER_SAFE_DATA);
+
+    if (users.length === 0) {
+      res.status(404).send("No users to show");
+    }
+    res.json({ message: "Users fetched successfully", data: users });
   } catch (err) {
-    res.status(400).send("Error getting all the records:" + err.message);
+    res.status(400).send("ERROR:" + err.message);
   }
 });
 
