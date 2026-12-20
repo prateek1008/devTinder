@@ -14,7 +14,7 @@ userRouter.get("/feed", userAuth, async (req, res) => {
     const loggedInUser = req.user;
 
     const page = parseInt(req.query.page) || 1;
-    const limit = Math.min(parseInt(req.query.limit) || 2, 3);
+    const limit = Math.min(parseInt(req.query.limit) || 10, 100);
     const skip = (page - 1) * limit;
 
 
@@ -79,9 +79,9 @@ userRouter.get("/user/connections", userAuth, async (req, res) => {
     if (connections.length === 0) {
       res.status(404).send("No connections found");
     }
-
+    
     const data = connections.map((row) => {
-      if (row.fromUserId._id.equals(loggedInUser)) return row.toUserId;
+      if (row.fromUserId._id.equals(loggedInUser._id)) return row.toUserId;
       return row.fromUserId;
     });
 

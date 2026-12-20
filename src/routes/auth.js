@@ -26,7 +26,7 @@ authRouter.post("/signup", async (req, res) => {
       password: passwordHash,
     });
     const savedUser = await userObj.save();
-    const token = await savedUser.getJst();
+    const token = await savedUser.getJWT();
 
     res.cookie("token", token, {
       expires: new Date(Date.now() + 8 * 3600000),
@@ -68,7 +68,7 @@ authRouter.post("/login", async (req, res) => {
   }
 });
 
-authRouter.post("/logout", userAuth, async (req, res) => {
+authRouter.post("/logout", async (req, res) => {
   res.clearCookie("token");
   res.send("Logged out");
 });

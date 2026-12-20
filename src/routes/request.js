@@ -63,7 +63,7 @@ requestRouter.post(
 );
 
 requestRouter.post(
-  "/request/router/:status/:requestId",
+  "/request/review/:status/:requestId",
   userAuth,
   async (req, res) => {
     try {
@@ -91,7 +91,6 @@ requestRouter.post(
       const data = await filteredRequest.save();
 
       res.json({message: "Status updated", data})
-      
     } catch (err) {
       res.status(400).send("Error: " + err.message);
     }
