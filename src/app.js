@@ -3,6 +3,8 @@ const connectDB = require("./config/database");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
+const app = express();
+
 app.use(
   cors({
     origin: "http://localhost:5173",
@@ -10,7 +12,6 @@ app.use(
   })
 )
 
-const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
