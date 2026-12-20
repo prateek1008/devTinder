@@ -12,6 +12,12 @@ const USER_SAFE_DATA = "firstName lastName photoUrl url gender about skills";
 userRouter.get("/feed", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
+
+    const page = parseInt(req.query.page) || 1;
+    const limit = Math.min(parseInt(req.query.limit) || 2, 3);
+    const skip = (page - 1) * limit;
+
+
     const requests = await ConnectionRequest.find({
       $or: [{ fromUserId: loggedInUser._id }, { toUserId: loggedInUser._id }],
     }).select("fromUserId toUserId");
@@ -27,7 +33,7 @@ userRouter.get("/feed", userAuth, async (req, res) => {
       _id: {
         $nin: Array.from(hideUsersFromFeed),
       },
-    }).select(USER_SAFE_DATA);
+    }).select(USER_SAFE_DATA).skip(skip).limit(limit);
 
     if (users.length === 0) {
       res.status(404).send("No users to show");
