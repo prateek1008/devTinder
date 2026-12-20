@@ -11,10 +11,8 @@
 - PATCH /profile/password
 
 ## connectionRequestRouter
-- POST /request/send/:status/:userId (interested)
-- POST /request/send/:status/:userId (ignored)
-- POST /request/review/accepted/:requestId
-- POST /request/review/rejected/:requestId
+- POST /request/send/:status/:userId (interested, ignored)
+- POST /request/review/:status/:requestId (accepted, rejected)
 
 ##  userRouter
 - GET /user/connections

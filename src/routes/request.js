@@ -62,4 +62,40 @@ requestRouter.post(
   },
 );
 
+requestRouter.post(
+  "/request/router/:status/:requestId",
+  userAuth,
+  async (req, res) => {
+    try {
+      const loggedInUser = req.user;
+      const status = req.params.status;
+      const requestId = req.params.requestId;
+
+      const allowedStatus = ["accepted", "rejected"];
+      if (!allowedStatus.includes(status)) {
+        return res.status(400).json({
+          message: "Invalid status type",
+        });
+      }
+
+      const filteredRequest = await ConnectionRequest.findOne({_id: requestId, toUserId: loggedInUser._id, status: "interested"});
+
+      if(!filteredRequest) {
+        return res.status(404).json({
+          message: "No request to update",
+        });
+      }
+
+      filteredRequest.status = status;
+
+      const data = await filteredRequest.save();
+
+      res.json({message: "Status updated", data})
+      
+    } catch (err) {
+      res.status(400).send("Error: " + err.message);
+    }
+  },
+);
+
 module.exports = requestRouter;
