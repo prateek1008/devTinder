@@ -1,9 +1,10 @@
+require('dotenv').config();
+
 const express = require("express");
 const connectDB = require("./config/database");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
-require('dotenv').config();
 
 const app = express();
 
@@ -31,8 +32,8 @@ app.use("/", userRouter);
 connectDB()
   .then(() => {
     console.log("Database connection estabished");
-    app.listen(process.env.port, () => {
-      console.log(`Server is successfully listening on port ${process.env.port}.`);
+    app.listen(process.env.PORT, () => {
+      console.log(`Server is successfully listening on port ${process.env.PORT}.`);
     });
   })
   .catch((err) => {
